@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orbital Transfer Vehicle (OTV) Test Dashboard</title>
+<style>
+    :root {
+        --bg: #ffffff;
+        --panel: #f6f7f9;
+        --border: #dde1e8;
+        --text: #1a1d29;
+        --muted: #6b7280;
+        --accent: #3d6fd6;
+        --pass: #1a9850;
+        --fail: #c73e3e;
+    }
+    body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        padding: 32px;
+    }
+    h1 {
+        font-size: 20px;
+        margin: 0 0 24px;
+    }
+    .section-label {
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0 0 10px;
+    }
+    .panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+        max-width: 900px;
+    }
+    .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+    }
+    .panel-header h2 {
+        font-size: 15px;
+        margin: 0;
+        font-weight: 600;
+    }
+    button {
+        background: var(--accent);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 8px 16px;
+        font-size: 13px;
+        cursor: pointer;
+    }
+    button:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+    .status {
+        font-size: 13px;
+        font-weight: 600;
+        padding: 2px 10px;
+        border-radius: 12px;
+    }
+    .status.pass { background: rgba(62,207,111,0.15); color: var(--pass); }
+    .status.fail { background: rgba(240,84,84,0.15); color: var(--fail); }
+    .status.running { background: rgba(138,143,156,0.15); color: var(--muted); }
+    .module-group {
+        margin-bottom: 14px;
+    }
+    .group-label {
+        display: block;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin-bottom: 6px;
+    }
+    .implementation-row {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr 1fr;
+        gap: 12px;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 13px;
+    }
+    .implementation-row small { display: block; color: var(--muted); }
+    .implementation-row.heading { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .implementation-row button { background: #eef1f7; color: var(--text); border: 1px solid var(--border); }
+    .implementation-row button[data-module="full"] { background: var(--accent); color: white; border: none; }
+    .implementation-row .negative-run { background: #fff4f4; color: #a72c2c; border-color: #e8baba; }
+    .suite-failure { background: #fff4f4; color: #a72c2c; border: 1px solid #e8baba; }
+    .custom-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 13px; margin-bottom: 12px; }
+    .custom-form input[type="text"] { width: 90px; padding: 4px 6px; }
+    .output-title { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+    .module-panel h2 small { font-weight: 400; font-size: 12px; color: var(--muted); margin-left: 6px; }
+    .module-output pre { max-height: 24vh; }
+    .related { display: block; font-size: 11px; margin-top: 4px; color: var(--accent); }
+    span.control .related { display: inline; margin-left: 4px; }
+    .control:target { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+    #simulate-output pre { max-height: 24vh; margin-top: 12px; }
+    #user-story p { font-size: 14px; line-height: 1.55; margin: 0 0 8px; }
+    #user-story p:last-child { margin: 0; font-size: 13px; }
+    #user-story a { color: var(--accent); }
+    h1:has(+ .subtitle) { margin-bottom: 4px; }
+    .subtitle { color: var(--muted); font-size: 13px; margin: 0 0 24px; }
+    .ci-jobs { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 12px; }
+    .ci-job { flex: 1; min-width: 260px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 13px; }
+    .ci-job ol { margin: 8px 0 0; padding-left: 20px; line-height: 1.6; }
+    #section-ci a { color: var(--accent); }
+    #section-ci { scroll-margin-top: 120px; }
+    .tool-link { color: var(--accent); }
+    .button-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; font-size: 13px; }
+    #section-scenarios h2 { font-size: 15px; margin: 0 0 8px; }
+    #telemetry-view { font-size: 13px; }
+    #telemetry-view svg { width: 100%; height: auto; background: var(--bg); border: 1px solid var(--border); }
+    #telemetry-view pre { max-height: 24vh; }
+    #section-history { max-height: 360px; overflow: auto; }
+    #section-scenarios, #section-history { scroll-margin-top: 120px; }
+    #type-output pre { max-height: 24vh; margin-top: 12px; }
+    #section-types { scroll-margin-top: 120px; }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+    }
+    th, td {
+        text-align: left;
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--border);
+    }
+    th {
+        color: var(--muted);
+        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 0.04em;
+    }
+    td.deployed-true {
+        color: var(--pass);
+        font-weight: 600;
+    }
+    .table-wrap {
+        max-height: 420px;
+        overflow-y: auto;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+    }
+    pre {
+        background: #f3f4f6;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 14px;
+        font-size: 12px;
+        line-height: 1.5;
+        overflow-x: auto;
+        max-height: 420px;
+        white-space: pre-wrap;
+        color: var(--text);
+        margin: 0;
+    }
+    .empty {
+        color: var(--muted);
+        font-size: 13px;
+    }
+</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='menu.css') }}">
+</head>
+<body class="with-menu">
+    {{ menu|safe }}
+    <h1>Orbital Transfer Vehicle (OTV) Test Dashboard</h1>
+    <p class="subtitle">Testing the Craft flight software, an OTV-themed simulator</p>
+
+    <h3 class="section-label">Main user story under test</h3>
+    <div class="panel" id="user-story">
+        <p><strong><a href="/docs/design#US-FSM-001">US-FSM-001</a>, Pre-Flight Readiness Gate.</strong> As a test engineer, I want the spacecraft to launch only when all five pre-flight checks pass (fuel, diagnostics, power, navigation and communications) and the destination altitude is valid, so that I can verify a single failure reliably blocks launch instead of being silently ignored. We test the healthy case, then break one input at a time and confirm the mission does not launch.</p>
+        <p><a href="/docs/design">Read the acceptance criteria</a> &middot; <a href="/docs/traceability#FN-001">See the tests for each check</a></p>
+    </div>
+
+    {{ flow|safe }}
+
+    <h3 class="section-label">Overall test status</h3>
+    <div class="panel" id="section-status">
+        <div class="panel-header">
+            <h2 id="overall-text">Loading...</h2>
+            <span><button class="suite-failure" id="simulate">Simulate failing test</button>
+            <button id="run-all">Run all tests</button></span>
+        </div>
+        <table>
+            <thead><tr><th>Suite</th><th>Result</th><th>Passed</th><th>Failed</th><th>Last run</th></tr></thead>
+            <tbody id="overall-rows"></tbody>
+        </table>
+        <div id="simulate-output"></div>
+        <p class="empty">Results of the last run from this dashboard. Run again after changing code. Fail demos are not counted.</p>
+    </div>
+
+    <h3 class="section-label">CI/CD pipeline</h3>
+    <div class="panel" id="section-ci">
+        <p class="empty"><strong>CI:</strong> on every push and pull request, GitHub Actions runs these two jobs in parallel. Read from .github/workflows/ci.yml.</p>
+        {{ pipeline|safe }}
+        <p class="empty"><strong>CD:</strong> not set up. Nothing is deployed or released automatically.</p>
+        <p class="empty"><a href="https://github.com/elitesoftwareqa/craft_flight_software/actions" target="_blank" rel="noopener">See real run results on GitHub</a> (sign-in required). The status number on this page is from local runs, not from CI.</p>
+    </div>
+
+    <h3 class="section-label">Program</h3>
+    <p class="empty">A negative test breaks one setting on purpose. It succeeds when the program refuses and returns exit code 1. Your saved mission.cfg and telemetry.db are not changed.</p>
+
+    <div class="panel module-panel" id="section-preparation">
+        <div class="panel-header">
+            <h2>Preparation <small>src/preparation/</small></h2>
+            <span id="preparation-status" class="status" style="display:none"></span>
+        </div>
+            <div class="implementation-row heading"><div>Implementation</div><div>Run</div><div>Negative test</div></div>
+            <div class="implementation-row">
+                <div><code>fuel.cpp</code><small>checkFuel()</small></div>
+                <div id="control-run-fuel" class="control"><button class="module-run" data-module="fuel">Fuel</button>{{ related('run-fuel')|safe }}</div>
+                <div id="control-neg-fuel" class="control"><button class="module-run negative-run" data-negative-check="fuel">Empty fuel</button>{{ related('neg-fuel')|safe }}</div>
+            </div>
+            <div class="implementation-row">
+                <div><code>diagnostics.cpp</code><small>checkDiagnostics()</small></div>
+                <div id="control-run-diagnostics" class="control"><button class="module-run" data-module="diagnostics">Diagnostics</button>{{ related('run-diagnostics')|safe }}</div>
+                <div id="control-neg-diagnostics" class="control"><button class="module-run negative-run" data-negative-check="diagnostics">Fail diagnostics</button>{{ related('neg-diagnostics')|safe }}</div>
+            </div>
+            <div class="implementation-row">
+                <div><code>power.cpp</code><small>checkPower()</small></div>
+                <div id="control-run-power" class="control"><button class="module-run" data-module="power">Power</button>{{ related('run-power')|safe }}</div>
+                <div id="control-neg-power" class="control"><button class="module-run negative-run" data-negative-check="power">Power offline</button>{{ related('neg-power')|safe }}</div>
+            </div>
+            <div class="implementation-row">
+                <div><code>navigation.cpp</code><small>checkNavigation()</small></div>
+                <div id="control-run-navigation" class="control"><button class="module-run" data-module="navigation">Navigation</button>{{ related('run-navigation')|safe }}</div>
+                <div id="control-neg-navigation" class="control"><button class="module-run negative-run" data-negative-check="navigation">Navigation lock lost</button>{{ related('neg-navigation')|safe }}</div>
+            </div>
+            <div class="implementation-row">
+                <div><code>communications.cpp</code><small>checkCommunicationsLink()</small></div>
+                <div id="control-run-communications" class="control"><button class="module-run" data-module="communications">Communications</button>{{ related('run-communications')|safe }}</div>
+                <div id="control-neg-communications" class="control"><button class="module-run negative-run" data-negative-check="communications">Communications down</button>{{ related('neg-communications')|safe }}</div>
+            </div>
+            <div class="implementation-row">
+                <div><code>preparation.cpp</code><small>prepareForFlight()</small></div>
+                <div id="control-run-preparation" class="control"><button class="module-run" data-module="preparation">Preparation</button>{{ related('run-preparation')|safe }}</div>
+                <div id="control-neg-preparation" class="control"><button class="module-run negative-run" data-negative-check="preparation">Fail preparation</button>{{ related('neg-preparation')|safe }}</div>
+            </div>
+        <h2 class="output-title">Output</h2>
+        <div id="preparation-output" class="module-output"><span class="empty">No run yet.</span></div>
+    </div>
+
+    <div class="panel module-panel" id="section-flight">
+        <div class="panel-header">
+            <h2>Flight <small>src/flight/</small></h2>
+            <span id="flight-status" class="status" style="display:none"></span>
+        </div>
+            <div class="implementation-row heading"><div>Implementation</div><div>Run</div><div>Negative test</div></div>
+            <div class="implementation-row">
+                <div><code>flight.cpp</code><small>startFlight()</small></div>
+                <div id="control-run-flight" class="control"><button class="module-run" data-module="flight">Flight</button>{{ related('run-flight')|safe }}</div>
+                <div id="control-neg-flight" class="control"><button class="module-run negative-run" data-negative-check="flight">Invalid destination</button>{{ related('neg-flight')|safe }}</div>
+            </div>
+        <h2 class="output-title">Output</h2>
+        <div id="flight-output" class="module-output"><span class="empty">No run yet.</span></div>
+    </div>
+
+    <div class="panel module-panel" id="section-deployment">
+        <div class="panel-header">
+            <h2>Deployment <small>src/deployment/</small></h2>
+            <span id="deployment-status" class="status" style="display:none"></span>
+        </div>
+            <div class="implementation-row heading"><div>Implementation</div><div>Run</div><div>Negative test</div></div>
+            <div class="implementation-row">
+                <div><code>deployment.cpp</code><small>readyToDeploy()</small></div>
+                <div id="control-run-deployment" class="control"><button class="module-run" data-module="deployment">Deployment</button>{{ related('run-deployment')|safe }}</div>
+                <div id="control-neg-deployment" class="control"><button class="module-run negative-run" data-negative-check="deployment">Fail deployment</button>{{ related('neg-deployment')|safe }}</div>
+            </div>
+        <h2 class="output-title">Output</h2>
+        <div id="deployment-output" class="module-output"><span class="empty">No run yet.</span></div>
+    </div>
+
+    <div class="panel module-panel" id="section-full">
+        <div class="panel-header">
+            <h2>Full mission <small>src/main.cpp</small></h2>
+            <span id="full-status" class="status" style="display:none"></span>
+        </div>
+            <div class="implementation-row heading"><div>Implementation</div><div>Run</div><div>Negative test</div></div>
+            <div class="implementation-row">
+                <div><code>main.cpp</code><small>runFullMission()</small></div>
+                <div id="control-run-full" class="control"><button class="module-run" data-module="full">Full Mission</button>{{ related('run-full')|safe }}</div>
+                <div id="control-neg-full" class="control"><button class="module-run negative-run" data-negative-check="full">Abort mission</button>{{ related('neg-full')|safe }}</div>
+            </div>
+        <h2 class="output-title">Output</h2>
+        <div id="full-output" class="module-output"><span class="empty">No run yet.</span></div>
+    </div>
+
+    <h3 class="section-label">Day in the life and sensor emulator</h3>
+    <div class="panel" id="section-scenarios">
+        <div class="panel-header"><h2>Mission scenarios</h2><span id="scenario-status" class="status" style="display:none"></span></div>
+        <div class="button-line">
+            {% for key, item in scenarios.items() %}<button class="scenario" data-key="{{ key }}">{{ item[0] }}</button>{% endfor %}
+        </div>
+        <h2>Sensor emulator (software only, no hardware)</h2>
+        <div class="button-line">
+            <label>Sensor <select id="emulator-sensor">{% for name in sensor_names %}<option>{{ name }}</option>{% endfor %}</select></label>
+            <label>Behavior <select id="emulator-mode">{% for mode in sensor_modes %}<option>{{ mode }}</option>{% endfor %}</select></label>
+            <button id="emulator-run">Run emulator</button>
+        </div>
+        <h2 class="output-title">Telemetry</h2>
+        <div id="telemetry-view"><span class="empty">No run yet.</span></div>
+    </div>
+
+    <h3 class="section-label">Custom mission</h3>
+    <div class="panel">
+        <div class="panel-header">
+            <div id="control-custom" class="control"><h2>Your own settings</h2>{{ related('custom')|safe }}</div>
+            <span id="custom-status" class="status" style="display:none"></span>
+        </div>
+        <p class="empty">Runs in a temporary folder, so saved files are not changed. Fuel must be above 0. Altitude must be above 0 and no more than 100000.</p>
+        <form id="custom-form" class="custom-form">
+            <label>Fuel level <input type="text" id="custom-fuelLevel" value="100" maxlength="32"></label>
+            <label>Destination altitude <input type="text" id="custom-destinationAltitude" value="1000" maxlength="32"></label>
+            <label><input type="checkbox" id="custom-diagnosticsOk" checked> Diagnostics OK</label>
+            <label><input type="checkbox" id="custom-powerOk" checked> Power OK</label>
+            <label><input type="checkbox" id="custom-navigationOk" checked> Navigation OK</label>
+            <label><input type="checkbox" id="custom-communicationsOk" checked> Communications OK</label>
+            <label>Run
+                <select id="custom-module">
+                    <option value="full">Full mission</option>
+                    <option value="fuel">Fuel check</option>
+                    <option value="diagnostics">Diagnostics check</option>
+                    <option value="power">Power check</option>
+                    <option value="navigation">Navigation check</option>
+                    <option value="communications">Communications check</option>
+                    <option value="preparation">Preparation</option>
+                    <option value="flight">Flight</option>
+                    <option value="deployment">Deployment</option>
+                </select>
+            </label>
+            <button type="submit" id="custom-run">Run custom</button>
+        </form>
+        <h2 class="output-title">Output</h2>
+        <div id="custom-output"><span class="empty">No run yet.</span></div>
+    </div>
+
+    <h3 class="section-label">Test types</h3>
+    <div class="panel" id="section-types">
+        <div class="panel-header"><h2>Run by type</h2><span id="type-status" class="status" style="display:none"></span></div>
+        <p class="empty">A parametrized test is one test that runs several times, so there can be more runs than tests.</p>
+        <table><tbody>
+            {% for key, label, meaning, count, runs in test_types %}
+            <tr><td><button class="run-type" data-type="{{ key }}">{{ label }} ({{ count }} tests)</button></td><td>{{ meaning }}</td></tr>
+            {% endfor %}
+        </tbody></table>
+        <div id="type-output"></div>
+    </div>
+
+    <h3 class="section-label">Run history</h3>
+    <div class="panel" id="section-history">
+        <p class="empty">Last 30 runs from this dashboard, with the code version and a saved log to attach to a defect report.</p>
+        <p><button class="suite-failure" id="history-fail">Record a demo failure</button></p>
+        <table><thead><tr><th>When</th><th>Suite</th><th>Commit</th><th>Result</th><th>Failed tests</th><th>Log</th></tr></thead>
+            <tbody id="history-rows"></tbody></table>
+    </div>
+
+    <h3 class="section-label">Database</h3>
+    <div class="panel">
+        <div class="panel-header">
+            <div id="control-database" class="control"><h2>telemetry.db</h2>{{ related('database')|safe }}</div>
+            <div>
+                <span id="db-row-count" class="status running" style="display:none"></span>
+                <button id="db-refresh">Refresh</button>
+            </div>
+        </div>
+        <div id="db-output"><span class="empty">Not loaded yet. Click Refresh, or run the Full Mission above.</span></div>
+    </div>
+
+    <h3 class="section-label">Tests</h3>
+    <div class="panel">
+        <div class="panel-header">
+            <div id="control-cpp" class="control"><h2><a class="tool-link" href="/docs/tests?control=cpp">CMake + CTest: C++ tests</a></h2>{{ related('cpp')|safe }}</div>
+            <div>
+                <span id="cpp-status" class="status" style="display:none"></span>
+                <button id="cpp-run">Run CTest</button>
+                <span id="control-cpp-failure" class="control"><button class="suite-failure" id="cpp-fail">Fail demo</button> {{ related('cpp-failure')|safe }}</span>
+            </div>
+        </div>
+        <div id="cpp-output"><span class="empty">No run yet.</span></div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div id="control-python" class="control"><h2><a class="tool-link" href="/docs/tests?control=python">pytest: Python tests</a></h2>{{ related('python')|safe }}</div>
+            <div>
+                <span id="python-status" class="status" style="display:none"></span>
+                <button id="python-run">Run pytest</button>
+                <span id="control-python-failure" class="control"><button class="suite-failure" id="python-fail">Fail demo</button> {{ related('python-failure')|safe }}</span>
+            </div>
+        </div>
+        <div id="python-output"><span class="empty">No run yet.</span></div>
+    </div>
+
+    <script>
+        async function refreshHistory() {
+            const runs = await (await fetch("/history")).json();
+            const body = document.getElementById("history-rows");
+            body.replaceChildren(...runs.map((run) => {
+                const row = document.createElement("tr");
+                [run.when, run.suite, run.commit, run.ok ? "PASS" : run.demo ? "FAIL (demo)" : "FAIL", run.failed.join(", ")].forEach((text) => {
+                    row.insertCell().textContent = text;
+                });
+                const link = document.createElement("a");
+                link.href = "/logs/" + run.log;
+                link.textContent = "download";
+                const open = document.createElement("a");
+                open.href = "/logs/" + run.log + "?view=1";
+                open.target = "_blank";
+                open.textContent = "open";
+                const file = document.createElement("small");
+                file.textContent = "build/test_history/" + run.log;
+                file.style.display = "block";
+                row.insertCell().append(open, " | ", link, file);
+                return row;
+            }));
+        }
+
+        function showTelemetry(data) {
+            const view = document.getElementById("telemetry-view");
+            const rows = data.rows || [];
+            // Fixed scale to the 100-unit target, so a flight that stops early looks short.
+            const target = 100;
+            const x = (i) => 40 + (i / (target + 4)) * 550;
+            const y = (altitude) => 120 - (altitude / target) * 100;
+            const points = rows.map((r, i) => `${x(i)},${y(r.altitude)}`).join(" ");
+            const last = rows[rows.length - 1];
+            const failed = last && last.state === "Failed";
+            const color = failed ? "#c73e3e" : "#1a7f45";
+            const end = last ? `<circle cx="${x(rows.length - 1)}" cy="${y(last.altitude)}" r="5" fill="${color}"/>` +
+                `<text x="${Math.min(x(rows.length - 1) + 8, 430)}" y="${y(last.altitude) + 16}" font-size="12" fill="${color}">` +
+                `${failed ? "FAILED" : "Released"} at ${last.altitude}</text>` : "";
+            const states = rows.filter((r, i) => i === 0 || r.state !== rows[i - 1].state).map((r) => `${r.state} (${r.altitude})`);
+            const checks = Object.entries(data.checks || {}).map(([name, ok]) => `<li>${ok ? "PASS" : "FAIL"}: ${name}</li>`).join("");
+            view.innerHTML = `<svg viewBox="0 0 600 135" role="img" aria-label="Altitude over the mission, ${failed ? "failed" : "completed"} at ${last ? last.altitude : 0}">` +
+                `<line x1="40" y1="${y(target)}" x2="590" y2="${y(target)}" stroke="#6b7280" stroke-dasharray="5 4"/>` +
+                `<text x="44" y="${y(target) - 5}" font-size="11" fill="#6b7280">target altitude ${target}</text>` +
+                `<text x="8" y="${y(0) + 4}" font-size="11" fill="#6b7280">0</text>` +
+                `<polyline points="${points}" fill="none" stroke="${color}" stroke-width="2.5"/>${end}</svg>` +
+                `<p>${states.join(" &rarr; ")}</p><ul>${checks}</ul>` +
+                (data.detected !== undefined ? `<p>Fault detected by monitor: <strong>${data.detected || "none"}</strong></p>` : "");
+            const pre = document.createElement("pre");
+            pre.textContent = data.output;
+            view.appendChild(pre);
+        }
+
+        async function runScenario(url, body) {
+            const status = document.getElementById("scenario-status");
+            const buttons = document.querySelectorAll(".scenario, #emulator-run");
+            buttons.forEach((b) => (b.disabled = true));
+            status.style.display = "inline-block";
+            status.className = "status running";
+            status.textContent = "Running...";
+            try {
+                const data = await (await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body })).json();
+                status.className = "status " + (data.ok ? "pass" : "fail");
+                status.textContent = (data.ok ? "AS EXPECTED: " : "UNEXPECTED: expected ") + data.expected;
+                showTelemetry(data);
+            } catch (error) {
+                status.className = "status fail";
+                status.textContent = "ERROR";
+            } finally {
+                buttons.forEach((b) => (b.disabled = false));
+            }
+        }
+
+        async function refreshStatus() {
+            refreshHistory();
+            const data = await (await fetch("/status")).json();
+            const badge = document.getElementById("menu-status");
+            badge.className = "status-badge " + data.state;
+            badge.querySelector("strong").textContent = data.text;
+            document.getElementById("overall-text").textContent = data.text;
+            document.getElementById("simulate").textContent = data.simulated ? "Clear simulation" : "Simulate failing test";
+            if (!data.simulated) {
+                document.getElementById("simulate-output").replaceChildren();
+            }
+            document.getElementById("overall-rows").innerHTML = data.suites.map((s, i) =>
+                `<tr><td>${i < 2 ? `<a class="tool-link" href="/docs/tests?control=${i ? "python" : "cpp"}">${s.name}</a>` : s.name}</td><td>${s.ok === null ? "not run" : s.ok ? "PASS" : "FAIL"}</td>` +
+                `<td>${s.passed}</td><td>${s.failed}</td><td>${s.when}</td></tr>`).join("");
+        }
+
+        async function runSuite(name, endpoint, failureDemo = false) {
+            const buttons = [document.getElementById(name + "-run"), document.getElementById(name + "-fail")];
+            const status = document.getElementById(name + "-status");
+            const outputBox = document.getElementById(name + "-output");
+
+            buttons.forEach((b) => (b.disabled = true));
+            status.style.display = "inline-block";
+            status.className = "status running";
+            status.textContent = "Running...";
+            outputBox.innerHTML = "<span class=\"empty\">Running...</span>";
+
+            try {
+                const response = await fetch(endpoint, { method: "POST" });
+                const data = await response.json();
+
+                status.className = "status " + (!failureDemo && data.ok ? "pass" : "fail");
+                status.textContent = failureDemo
+                    ? (data.expected_failure ? "FAILED (expected)" : data.ok ? "UNEXPECTED PASS" : "ERROR")
+                    : (data.ok ? "PASS" : "FAIL");
+
+                const pre = document.createElement("pre");
+                pre.textContent = data.output || "(no output)";
+                outputBox.innerHTML = "";
+                outputBox.appendChild(pre);
+            } catch (error) {
+                status.className = "status fail";
+                status.textContent = "ERROR";
+                outputBox.innerHTML = "<span class=\"empty\">Request failed: " + error + "</span>";
+            } finally {
+                buttons.forEach((b) => (b.disabled = false));
+                if (failureDemo) {
+                    refreshHistory();
+                } else {
+                    refreshStatus();
+                }
+            }
+        }
+
+        async function runModule(moduleName, negative = false) {
+            const buttons = document.querySelectorAll(".module-run");
+            const clicked = document.querySelector(negative
+                ? `[data-negative-check="${moduleName}"]` : `[data-module="${moduleName}"]`);
+            const section = clicked.closest(".module-panel").id.replace("section-", "");
+            const status = document.getElementById(section + "-status");
+            const outputBox = document.getElementById(section + "-output");
+
+            buttons.forEach((b) => (b.disabled = true));
+            status.style.display = "inline-block";
+            status.className = "status running";
+            status.textContent = "Running " + moduleName + "...";
+            outputBox.innerHTML = "<span class=\"empty\">Running " + moduleName + "...</span>";
+
+            try {
+                const response = await fetch((negative ? "/run/negative/" : "/run/program/") + moduleName, { method: "POST" });
+                const data = await response.json();
+
+                if (negative) {
+                    status.className = "status " + (data.expected_failure ? "pass" : "fail");
+                    status.textContent = moduleName + ": " + (data.expected_failure ? "FAILED (expected)" : data.ok ? "UNEXPECTED PASS" : "ERROR");
+                } else {
+                    status.className = "status " + (data.ok ? "pass" : "fail");
+                    status.textContent = moduleName + ": " + (data.ok ? "RAN OK" : "FAILED");
+                }
+
+                const pre = document.createElement("pre");
+                const fault = negative && data.injected_fault
+                    ? "Injected fault: " + data.injected_fault + "\nExit code: " + data.returncode + "\n\n" : "";
+                pre.textContent = fault + (data.output || "(no output)");
+                outputBox.innerHTML = "";
+                outputBox.appendChild(pre);
+
+                if (moduleName === "full" && !negative) {
+                    refreshDatabase();
+                }
+            } catch (error) {
+                status.className = "status fail";
+                status.textContent = "ERROR";
+                outputBox.innerHTML = "<span class=\"empty\">Request failed: " + error + "</span>";
+            } finally {
+                buttons.forEach((b) => (b.disabled = false));
+            }
+        }
+
+        async function refreshDatabase() {
+            const rowCount = document.getElementById("db-row-count");
+            const outputBox = document.getElementById("db-output");
+
+            rowCount.style.display = "inline-block";
+            rowCount.textContent = "Loading...";
+            outputBox.innerHTML = "<span class=\"empty\">Loading...</span>";
+
+            try {
+                const response = await fetch("/db/telemetry");
+                const data = await response.json();
+
+                if (!data.ok) {
+                    rowCount.textContent = "ERROR";
+                    outputBox.innerHTML = "<span class=\"empty\">" + data.message + "</span>";
+                    return;
+                }
+
+                if (data.rows.length === 0) {
+                    rowCount.textContent = "0 rows";
+                    outputBox.innerHTML = "<span class=\"empty\">" + (data.message || "No rows.") + "</span>";
+                    return;
+                }
+
+                rowCount.textContent = data.rows.length + " rows";
+
+                const table = document.createElement("table");
+                table.innerHTML =
+                    "<thead><tr><th>id</th><th>state</th><th>altitude</th><th>deployed</th></tr></thead>";
+                const tbody = document.createElement("tbody");
+
+                data.rows.forEach((row) => {
+                    const tr = document.createElement("tr");
+                    tr.innerHTML =
+                        "<td>" + row.id + "</td>" +
+                        "<td>" + row.state + "</td>" +
+                        "<td>" + row.altitude + "</td>" +
+                        "<td class=\"" + (row.deployed === "true" ? "deployed-true" : "") + "\">" + row.deployed + "</td>";
+                    tbody.appendChild(tr);
+                });
+                table.appendChild(tbody);
+
+                const wrap = document.createElement("div");
+                wrap.className = "table-wrap";
+                wrap.appendChild(table);
+
+                outputBox.innerHTML = "";
+                outputBox.appendChild(wrap);
+            } catch (error) {
+                rowCount.textContent = "ERROR";
+                outputBox.innerHTML = "<span class=\"empty\">Request failed: " + error + "</span>";
+            }
+        }
+
+        document.getElementById("cpp-fail").addEventListener("click", () => {
+            runSuite("cpp", "/run/cpp/failure?record=1", true);
+        });
+        document.getElementById("python-fail").addEventListener("click", () => {
+            runSuite("python", "/run/python/failure?record=1", true);
+        });
+
+        document.getElementById("custom-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const field = (name) => document.getElementById("custom-" + name);
+            const button = field("run");
+            const status = field("status");
+            const settings = {
+                module: field("module").value,
+                fuelLevel: field("fuelLevel").value,
+                destinationAltitude: field("destinationAltitude").value,
+            };
+            ["diagnosticsOk", "powerOk", "navigationOk", "communicationsOk"]
+                .forEach((name) => (settings[name] = field(name).checked));
+
+            button.disabled = true;
+            status.style.display = "inline-block";
+            status.className = "status running";
+            status.textContent = "Running...";
+            try {
+                const response = await fetch("/run/custom", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(settings),
+                });
+                const data = await response.json();
+                status.className = "status " + (data.ok ? "pass" : "fail");
+                status.textContent = data.stage === "run"
+                    ? (data.ok ? "PASS" : "REFUSED") + " (exit code " + data.returncode + ")"
+                    : "ERROR";
+                const pre = document.createElement("pre");
+                pre.textContent = data.output || "(no output)";
+                field("output").replaceChildren(pre);
+            } catch (error) {
+                status.className = "status fail";
+                status.textContent = "ERROR";
+                field("output").textContent = "Request failed: " + error;
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        document.getElementById("run-all").addEventListener("click", async (event) => {
+            event.target.disabled = true;
+            document.getElementById("overall-text").textContent = "Running all tests...";
+            await runSuite("cpp", "/run/cpp");
+            await runSuite("python", "/run/python");
+            await refreshStatus();
+            event.target.disabled = false;
+        });
+        document.getElementById("simulate").addEventListener("click", async (event) => {
+            const button = event.target;
+            const clearing = button.textContent === "Clear simulation";
+            button.disabled = true;
+            try {
+                const response = await fetch("/status/simulate", { method: clearing ? "DELETE" : "POST" });
+                const data = await response.json();
+                await refreshStatus();
+                if (!clearing) {
+                    const pre = document.createElement("pre");
+                    pre.textContent = "Simulated failure: a deliberately wrong test.\n\n" + data.output;
+                    document.getElementById("simulate-output").replaceChildren(pre);
+                }
+            } finally {
+                button.disabled = false;
+            }
+        });
+        refreshStatus();
+        document.querySelectorAll(".scenario").forEach((button) =>
+            button.addEventListener("click", () => runScenario("/run/scenario/" + button.dataset.key)));
+        document.getElementById("emulator-run").addEventListener("click", () => runScenario("/run/emulator", JSON.stringify({
+            sensor: document.getElementById("emulator-sensor").value,
+            mode: document.getElementById("emulator-mode").value,
+        })));
+
+        document.getElementById("history-fail").addEventListener("click", async (event) => {
+            event.target.disabled = true;
+            try {
+                await fetch("/run/python/failure?record=1", { method: "POST" });
+                await refreshHistory();
+            } finally {
+                event.target.disabled = false;
+            }
+        });
+
+        document.querySelectorAll(".run-type").forEach((button) => button.addEventListener("click", async () => {
+            const status = document.getElementById("type-status");
+            const buttons = document.querySelectorAll(".run-type");
+            buttons.forEach((b) => (b.disabled = true));
+            status.style.display = "inline-block";
+            status.className = "status running";
+            status.textContent = "Running " + button.dataset.type + "...";
+            try {
+                const data = await (await fetch("/run/type/" + button.dataset.type, { method: "POST" })).json();
+                status.className = "status " + (data.ok ? "pass" : "fail");
+                status.textContent = `${button.dataset.type}: ${data.ok ? "PASS" : "FAIL"} (${data.tests} tests, ${data.passed} runs passed, ${data.failed} failed)`;
+                const pre = document.createElement("pre");
+                pre.textContent = data.output;
+                document.getElementById("type-output").replaceChildren(pre);
+                refreshHistory();
+            } catch (error) {
+                status.className = "status fail";
+                status.textContent = "ERROR";
+            } finally {
+                buttons.forEach((b) => (b.disabled = false));
+            }
+        }));
+
+        document.getElementById("db-refresh").addEventListener("click", refreshDatabase);
+
+        document.querySelectorAll(".module-run").forEach((button) => {
+            button.addEventListener("click", () => runModule(button.dataset.module || button.dataset.negativeCheck, button.hasAttribute("data-negative-check")));
+        });
+
+        document.getElementById("cpp-run").addEventListener("click", () => {
+            runSuite("cpp", "/run/cpp");
+        });
+        document.getElementById("python-run").addEventListener("click", () => {
+            runSuite("python", "/run/python");
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+/* Left menu shared by the dashboard and the document pages. */
+.side-menu {
+    position: fixed; top: 0; bottom: 0; left: 0; width: 220px; box-sizing: border-box;
+    padding: 80px 16px; background: #f6f7f9; border-right: 1px solid #dde1e8;
+    display: flex; flex-direction: column; gap: 6px; font-size: 14px;
+}
+.side-menu a { color: #1a1d29; text-decoration: none; padding: 8px 10px; border-radius: 6px; }
+.side-menu a:hover, .side-menu a:focus { background: #e7ecf7; color: #3d6fd6; }
+.side-menu a[aria-current="page"] { background: #e7ecf7; color: #3d6fd6; font-weight: 600; }
+body.with-menu { margin: 0; padding: 32px 32px 32px 252px; }
+@media (max-width: 720px) {
+    .side-menu { position: static; width: auto; padding: 8px; margin-bottom: 20px; border: 1px solid #dde1e8; }
+    body.with-menu { padding-left: 32px; }
+}
+
+/* Mission flowchart: stays at the top of every page. */
+.flow-bar { position: sticky; top: 0; z-index: 5; background: #ffffff; padding: 8px 0 10px; margin-bottom: 16px; border-bottom: 1px solid #dde1e8; max-width: 942px; }
+.flow-title { text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; color: #6b7280; margin-bottom: 6px; }
+.flow { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; }
+.flow li { flex: 1; position: relative; display: flex; }
+.flow li + li::before { content: "\2192"; position: absolute; left: -22px; top: 50%; transform: translateY(-50%); color: #6b7280; font-size: 18px; }
+.flow li.whole::before { content: "="; }
+.flow a { flex: 1; display: flex; flex-direction: column; padding: 6px 10px; background: #f6f7f9; border: 1px solid #dde1e8; border-radius: 8px; color: #1a1d29; text-decoration: none; font-size: 12px; line-height: 1.4; }
+.flow a:hover, .flow a:focus { border-color: #3d6fd6; }
+.flow .whole a { border: 2px solid #3d6fd6; }
+.flow span { color: #6b7280; font-size: 11px; }
+.flow em { color: #c73e3e; font-size: 11px; font-style: normal; }
+/* Keep jump targets from hiding under the flowchart. */
+.module-panel, .control, tr, h1, h2, h3 { scroll-margin-top: 120px; }
+@media (max-width: 720px) {
+    .flow-bar { position: static; }
+    .flow { flex-direction: column; gap: 6px; }
+    .flow li + li::before { content: none; }
+}
+
+/* One shade of gray per stage: the flowchart box and its dashboard section match. */
+.flow li:nth-child(1) a, #section-preparation { background: #f6f6f6; border-color: #dcdcdc; }
+.flow li:nth-child(2) a, #section-flight { background: #ebebeb; border-color: #d0d0d0; }
+.flow li:nth-child(3) a, #section-deployment { background: #e0e0e0; border-color: #c4c4c4; }
+.flow li:nth-child(4) a, #section-full { background: #d5d5d5; border-color: #b6b6b6; }
+.flow li a:hover, .flow li a:focus { border-color: #3d6fd6; }
+.flow li.whole a { border-color: #6b6b6b; }
+/* Darker small text so it stays readable on the grays. */
+.flow span, .module-panel { --muted: #4b5563; }
+.flow span { color: #4b5563; }
+.flow em { color: #9f2424; }
+.module-panel .related { color: #234a9e; }
+
+/* Overall test status number in the menu. */
+.side-menu a.status-badge { margin-top: 14px; border: 1px solid #dde1e8; background: #ffffff; font-size: 12px; }
+.side-menu a.status-badge strong { display: block; font-size: 18px; }
+.side-menu a.status-badge.pass strong { color: #12703b; }
+.side-menu a.status-badge.fail strong { color: #b02a2a; }
+.side-menu a.status-badge.none strong { color: #4b5563; }
+#section-status { scroll-margin-top: 120px; }
+
+/* Logo at the top of the menu. "multiply" hides the image's white background. */
+.side-menu { padding-top: 16px; overflow-y: auto; }
+.side-menu .menu-logo { display: block; width: 160px; height: auto; margin: 0 auto 12px; mix-blend-mode: multiply; flex-shrink: 0; }
+@media (max-width: 720px) { .side-menu .menu-logo { width: 110px; } }
+
+/* Compact menu so every item fits on a laptop screen. */
+.side-menu { gap: 1px; font-size: 13px; }
+.side-menu a { padding: 5px 10px; }
+.side-menu .menu-logo { width: 120px; margin-bottom: 8px; }
+.side-menu a.status-badge { margin-top: 8px; flex-shrink: 0; }

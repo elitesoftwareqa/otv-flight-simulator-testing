@@ -1,0 +1,15 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug Craft",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/craft",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "CMake: build",
+            "MIMode": "lldb"
+        }
+    ]
+}
