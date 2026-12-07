@@ -1,8 +1,8 @@
 """End-to-end tests for the real, compiled craft binary.
 
 These are the Python-side mirror of the CraftEndToEnd tests already in
-tests/tests.cpp - same checks, driven from Python,
-against the real artifact, not a test double.
+tests/tests.cpp - same checks, driven from the test automation language the
+job actually wants (Python), against the real artifact, not a test double.
 
 Pattern: set up the config, run the program, check the evidence (exit code,
 output and the telemetry.db rows). The CSV output is covered separately in

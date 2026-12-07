@@ -354,6 +354,15 @@ The mapping is by test name, not measured code coverage.</p>
 <tbody>{rows}</tbody></table>""", "/docs/traceability", root)
 
 
+def code_page(root, suite, title, filename, source):
+    image = f"/code/{suite}/screenshot"
+    return page(title, f"""<h1>{escape(title)}</h1>
+<p>A screenshot of VS Code showing <code>{escape(source)}</code> and a passing test run. It is a picture, not the live file.
+<a href="{image}">Open full size</a> &middot; <a href="/docs/tests?control={suite}">See these test cases</a></p>
+<a href="{image}"><img src="{image}" alt="VS Code showing {escape(source)} with passing tests" style="width:100%;height:auto;border-radius:8px"></a>""",
+                f"/code/{suite}", root)
+
+
 # key: (label, what it means)
 TEST_TYPES = {
     "unit": ("Unit", "one function on its own, with mocks where needed"),

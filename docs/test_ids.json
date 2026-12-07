@@ -78,6 +78,8 @@
   "test_dashboard_ui.py::test_menu_logo_loads_on_every_page": "TC-077",
   "test_dashboard_routes.py::test_ci_section_matches_the_workflow_file": "TC-078",
   "test_dashboard_ui.py::test_links_from_tool_names_to_their_tests": "TC-079",
+  "test_dashboard_routes.py::test_code_screenshot_pages_load": "TC-080",
+  "test_dashboard_routes.py::test_code_page_for_unknown_suite_is_not_found": "TC-081",
   "Step.FlyingAbortsWhenASystemFails": "TC-082",
   "InFlightFault.StartsAtTheConfiguredAltitude": "TC-083",
   "InFlightFault.NamesTheFailedSystem": "TC-084",

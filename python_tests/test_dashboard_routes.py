@@ -444,6 +444,35 @@ def test_ci_section_matches_the_workflow_file(flask_client):
     assert "Job: cpp" in html and "Run Python tests" in html
 
 
+@pytest.mark.parametrize("suite", ["cpp", "python"])
+def test_code_screenshot_pages_load(flask_client, suite):
+    """
+    Priority: P2 - each "View test code" link must show its picture.
+
+    Entry: the dashboard link, the page and its image.
+
+    Exit: all three work, and the image is a PNG.
+    """
+    assert f'href="/code/{suite}"'.encode() in flask_client.get("/").data
+    assert flask_client.get(f"/code/{suite}").status_code == 200
+
+    image = flask_client.get(f"/code/{suite}/screenshot")
+
+    assert image.status_code == 200
+    assert image.data.startswith(b"\x89PNG")
+
+
+def test_code_page_for_unknown_suite_is_not_found(flask_client):
+    """
+    Priority: P2 - only the two known screenshots can be requested.
+
+    Entry: GET /code/ with an unknown name.
+
+    Exit: status 404.
+    """
+    assert flask_client.get("/code/mission.cfg/screenshot").status_code == 404
+
+
 def test_help_page_is_linked_and_loads(flask_client):
     """
     Priority: P2 - a new user must be able to find the instructions.

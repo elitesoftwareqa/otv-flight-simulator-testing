@@ -187,6 +187,26 @@ def traceability():
     return documents.traceability_page(PROJECT_ROOT)
 
 
+CODE_SCREENSHOTS = {
+    "cpp": ("C++ test code (CMake + CTest)", "CTest_tests.png", "tests/tests.cpp"),
+    "python": ("Python test code (pytest)", "Python_tests.png", "python_tests/test_craft_end_to_end.py"),
+}
+
+
+@app.route("/code/<suite>")
+def test_code(suite):
+    if suite not in CODE_SCREENSHOTS:
+        return "Unknown test suite", 404
+    return documents.code_page(PROJECT_ROOT, suite, *CODE_SCREENSHOTS[suite])
+
+
+@app.route("/code/<suite>/screenshot")
+def test_code_image(suite):
+    if suite not in CODE_SCREENSHOTS:
+        return "Unknown test suite", 404
+    return send_file(PROJECT_ROOT / "docs" / CODE_SCREENSHOTS[suite][1])
+
+
 @app.route("/docs/<name>")
 def document(name):
     if name not in DOCUMENTS:

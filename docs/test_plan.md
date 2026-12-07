@@ -8,9 +8,9 @@ This document specifies how Craft's flight software is verified: test strategy, 
 
 ## 2. System Overview
 
-Craft is a simulated spacecraft flight software system (C++20) for simulating testing of flight software using GoogleTest, GoogleMock, CTest, pytest and Playwright.
+Craft is a simulated spacecraft flight software system (C++20) built specifically to practice the responsibilities of a Senior Spacecraft Software Test Engineer: writing test plans, implementing integration/regression tests in Python, debugging C/C++, and running tests automatically in CI/CD.
 
-The system simulates five pre-flight checks (fuel, diagnostics, power, navigation, communications) gating launch, a climb during which a lost system aborts the mission, a deployment-readiness recheck (power, navigation, communications) gating payload release, and a pure state-machine transition function (`step()`) that makes every mission decision. 101 test cases cover it and its tooling: 48 in C++ (GoogleTest/CTest, 48 runs) and 53 in Python (pytest, 119 runs). A parametrized test is one test case with several runs. A Flask dashboard runs modules, negative tests, custom missions, scenarios, a software sensor emulator and the test suites, and keeps results with the code version.
+The system simulates five pre-flight checks (fuel, diagnostics, power, navigation, communications) gating launch, a climb during which a lost system aborts the mission, a deployment-readiness recheck (power, navigation, communications) gating payload release, and a pure state-machine transition function (`step()`) that makes every mission decision. 103 test cases cover it and its tooling: 48 in C++ (GoogleTest/CTest, 48 runs) and 55 in Python (pytest, 122 runs). A parametrized test is one test case with several runs. A Flask dashboard runs modules, negative tests, custom missions, scenarios, a software sensor emulator and the test suites, and keeps results with the code version.
 
 ## 3. Test Strategy
 
@@ -79,14 +79,14 @@ Each user story in the Program Design Document is verified by the automated test
 
 | Priority | Test cases | % of suite |
 | --- | --- | --- |
-| P0 | 51 | 50% |
-| P1 | 38 | 38% |
-| P2 | 12 | 12% |
-| **Total** | **101** | **100%** |
+| P0 | 51 | 49% |
+| P1 | 38 | 37% |
+| P2 | 14 | 14% |
+| **Total** | **103** | **100%** |
 
 ## 6. Build Acceptance Gate
 
-The fast pass/fail gate for any change is the 51 P0 test cases. They cover the launch gate, the deployment gate, the in-flight abort, the fail-safe config paths and the end-to-end runs. A change is accepted only when the whole suite passes: 167 runs, 48 C++ and 119 Python.
+The fast pass/fail gate for any change is the 51 P0 test cases. They cover the launch gate, the deployment gate, the in-flight abort, the fail-safe config paths and the end-to-end runs. A change is accepted only when the whole suite passes: 170 runs, 48 C++ and 122 Python.
 
 CI runs the complete suite on every push rather than a filtered P0 job, because the full run takes well under a minute. Priority is used for triage, to say how urgently a failure needs attention.
 
@@ -95,17 +95,17 @@ CI runs the complete suite on every push rather than a filtered P0 job, because 
 | Type | C++ | Python | Test cases | Runs |
 | --- | --- | --- | --- | --- |
 | Unit | 29 | 3 | 32 | 56 |
-| Integration | 13 | 30 | 43 | 79 |
+| Integration | 13 | 32 | 45 | 82 |
 | Regression | 4 | 0 | 4 | 4 |
 | End-to-end | 2 | 5 | 7 | 9 |
 | Browser (UI) | 0 | 15 | 15 | 19 |
-| **Total** | **48** | **53** | **101** | **167** |
+| **Total** | **48** | **55** | **103** | **170** |
 
 Each pre-flight check has unit and integration coverage of its failure, and each dashboard module has a passing and a negative run. Coverage here means requirements mapped to tests; line coverage has not been measured.
 
 ## 8. Test Case Inventory
 
-All 101 test cases, with permanent IDs from `docs/test_ids.json`. The dashboard's test case list shows the same tests with their descriptions and last results.
+All 103 test cases, with permanent IDs from `docs/test_ids.json`. The dashboard's test case list shows the same tests with their descriptions and last results.
 
 | Test ID | Test Case | Suite | Type | Priority | User Story | Runs |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -188,6 +188,8 @@ All 101 test cases, with permanent IDs from `docs/test_ids.json`. The dashboard'
 | TC-077 | `test_dashboard_ui.py::test_menu_logo_loads_on_every_page` | Python | Browser (UI) | P2 | US-DSH-001 | 1 |
 | TC-078 | `test_dashboard_routes.py::test_ci_section_matches_the_workflow_file` | Python | Integration | P2 | US-DSH-001 | 1 |
 | TC-079 | `test_dashboard_ui.py::test_links_from_tool_names_to_their_tests` | Python | Browser (UI) | P2 | US-DSH-001 | 2 |
+| TC-080 | `test_dashboard_routes.py::test_code_screenshot_pages_load` | Python | Integration | P2 | US-DSH-001 | 2 |
+| TC-081 | `test_dashboard_routes.py::test_code_page_for_unknown_suite_is_not_found` | Python | Integration | P2 | US-DSH-001 | 1 |
 | TC-082 | `Step.FlyingAbortsWhenASystemFails` | C++ | Unit | P0 | US-FLT-001, US-FSM-003 | 1 |
 | TC-083 | `InFlightFault.StartsAtTheConfiguredAltitude` | C++ | Unit | P0 | US-FSM-003 | 1 |
 | TC-084 | `InFlightFault.NamesTheFailedSystem` | C++ | Unit | P1 | US-FSM-003 | 1 |
